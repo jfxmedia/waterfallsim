@@ -5,6 +5,7 @@ import { createBasin } from './basin';
 import { createPedestal } from './pedestal';
 import { createWaterSurface } from './water';
 import { createFountainJet } from './fountain';
+import { createParticleSystem } from './particles';
 import { initPhysics } from './physics';
 import { initUI } from './ui';
 
@@ -59,6 +60,13 @@ scene.add(water.group);
 const fountain = createFountainJet(pedestal.topY, pedestal.radius);
 scene.add(fountain.group);
 
+// ── Particle System (M3) ─────────────────────────────────────────────
+const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+const particleCount = isMobile ? 15000 : 50000;
+const particles = createParticleSystem(renderer, basin.radius, basin.depth, particleCount);
+scene.add(particles.points);
+scene.add(particles.foamMesh);
+
 // ── Physics ──────────────────────────────────────────────────────────
 initPhysics(scene);
 
@@ -108,6 +116,7 @@ function animate() {
   // Update systems
   water.update(delta, elapsed);
   fountain.update(delta, elapsed, water);
+  particles.update(delta, elapsed, camera);
 
   // Controls
   controls.update();
