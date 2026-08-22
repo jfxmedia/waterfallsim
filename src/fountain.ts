@@ -3,7 +3,7 @@ import type { WaterSurface } from './water';
 
 export interface FountainJet {
   group: THREE.Group;
-  update: (delta: number, elapsed: number, water: WaterSurface) => void;
+  update: (delta: number, elapsed: number, water: WaterSurface, camera?: THREE.Camera) => void;
 }
 
 /**
@@ -317,10 +317,14 @@ export function createFountainJet(pedestalTopY: number, pedestalRadius: number):
   group.add(splashPoints);
 
   // ── Update ───────────────────────────────────────────────────────
-  function update(delta: number, elapsed: number, _water: WaterSurface) {
+  function update(delta: number, elapsed: number, _water: WaterSurface, camera?: THREE.Camera) {
     colUniforms.uTime.value = elapsed;
     curtainUniforms.uTime.value = elapsed;
     (splashMat.uniforms as any).uTime.value = elapsed;
+    if (camera) {
+      (colMat.uniforms as any).uCamPos.value.copy(camera.position);
+      (curtainMat.uniforms as any).uCamPos.value.copy(camera.position);
+    }
 
     // Pulse the crown
     const pulse = 1.0 + Math.sin(elapsed * 2.0) * 0.05;

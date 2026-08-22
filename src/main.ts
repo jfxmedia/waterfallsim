@@ -75,10 +75,18 @@ initUI(renderer);
 
 // ── Detect GPU ───────────────────────────────────────────────────────
 const gpuEl = document.getElementById('gpu')!;
-const debug = renderer.debug as any;
-const gpuInfo = debug?.rendererInfo;
-if (gpuInfo) {
-  gpuEl.textContent = `GPU: WebGL ${WebGL2RenderingContext ? '2' : '1'}`;
+try {
+  const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+  if (gl) {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const gpuName = ext ? (gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) as string) : 'WebGL';
+    const short = gpuName.replace(/ANGLE \(|, .*?\)|\(.+?\)/g, '').trim();
+    gpuEl.textContent = `GPU: ${short.slice(0, 40)}`;
+  } else {
+    gpuEl.textContent = 'GPU: No WebGL';
+  }
+} catch {
+  gpuEl.textContent = 'GPU: Unknown';
 }
 
 // ── Resize ───────────────────────────────────────────────────────────
@@ -114,8 +122,9 @@ function animate() {
   }
 
   // Update systems
-  water.update(delta, elapsed);
-  fountain.update(delta, elapsed, water);
+  (scene as any).skyUpdate?.(elapsed);
+  water.update(delta, elapsed, camera);
+  fountain.update(delta, elapsed, water, camera);
   particles.update(delta, elapsed, camera);
 
   // Controls
