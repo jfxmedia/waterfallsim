@@ -60,12 +60,17 @@ scene.add(water.group);
 const fountain = createFountainJet(pedestal.topY, pedestal.radius);
 scene.add(fountain.group);
 
-// ── Particle System (M3) ─────────────────────────────────────────────
-const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
-const particleCount = isMobile ? 15000 : 50000;
-const particles = createParticleSystem(renderer, basin.radius, basin.depth, particleCount);
-scene.add(particles.points);
-scene.add(particles.foamMesh);
+// ── Particle System (M3) — with graceful fallback ─────────────────
+let particles: import('./particles').ParticleSystem | null = null;
+try {
+  const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+  const particleCount = isMobile ? 15000 : 50000;
+  particles = createParticleSystem(renderer, basin.radius, basin.depth, particleCount);
+  scene.add(particles.points);
+  scene.add(particles.foamMesh);
+} catch (e) {
+  console.warn('Particle system failed to initialize, continuing without:', e);
+}
 
 // ── Physics ──────────────────────────────────────────────────────────
 initPhysics(scene);
@@ -125,7 +130,9 @@ function animate() {
   (scene as any).skyUpdate?.(elapsed);
   water.update(delta, elapsed, camera);
   fountain.update(delta, elapsed, water, camera);
-  particles.update(delta, elapsed, camera);
+  if (particles) {
+    particles.update(delta, elapsed, camera);
+  }
 
   // Controls
   controls.update();
