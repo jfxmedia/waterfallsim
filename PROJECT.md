@@ -252,4 +252,6 @@ Rapier key features:
 - **2026-08-21 | Project | Project folder created at `/home/jfxmedia/gx10/projects/waterfallsim`. PROJECT.md written with full research findings, architecture, and milestones.** | ✅ Done
 - **2026-08-21 | Kanban | Board `waterfallsim` created. 6 milestone tasks created and linked: M1 (t_7c56660a) → M2 (t_c348ad82) → M3 (t_e83fd8d9) → M4 (t_8b439c2f) → M5 (t_dff4a2ee) → M6 (t_05ab5cca). M1 is ready, M2–M6 are todo (blocked on parent).** | ✅ Done
 
+- **2026-08-21 | M1 | Scaffolded Vite + TypeScript + Three.js. GitHub repo: `jfxmedia/waterfallsim` (public). Branch `m1-foundation`. Dev server: port 5173. Scene: basin, pedestal, water shader, fountain jet. TypeScript compiles clean. | ✅ Done
+
 <!-- New entries go above this line, most recent last -->
